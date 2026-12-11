@@ -130,21 +130,40 @@
     .day-col-foot { padding:8px 10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; font-size:.76rem; color:var(--text-subtle); font-weight:700; }
     .day-col-foot strong { color:var(--text); }
 
-    .task-card { background:var(--bg-elev); border:1px solid var(--border); border-left:4px solid var(--cat-esp); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; cursor:grab; box-shadow:var(--shadow-sm); }
-    .task-card.dragging { opacity:.45; transform:scale(.98); }
-    .task-card.done { opacity:.68; }
+    .task-card { background:var(--bg-elev); border:1px solid var(--border); border-left:4px solid var(--cat-esp); border-radius:10px; padding:11px 10px; display:grid; grid-template-columns:auto 1fr auto; align-items:center; column-gap:10px; cursor:pointer; box-shadow:var(--shadow-sm); transition:border-color .15s ease, transform .15s ease, box-shadow .15s ease; user-select:none; -webkit-user-select:none; }
+    .task-card:hover { border-color:var(--border-strong); transform:translateY(-1px); box-shadow:var(--shadow-md); }
+    .task-card:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .task-card:active { transform:translateY(0); }
+    .task-card.dragging { opacity:.45; transform:scale(.98); cursor:grabbing; }
+    .task-card.done { opacity:.65; }
     .task-card.done .task-title { text-decoration:line-through; }
-    .task-card[data-cat="Específicos"] { border-left-color:var(--cat-esp); }
-    .task-card[data-cat="Gerais"] { border-left-color:var(--cat-ger); }
-    .task-card[data-cat="Misto"] { border-left-color:var(--cat-mis); }
-    .task-card[data-cat="Simulado"] { border-left-color:var(--cat-sim); }
-    .task-card[data-cat="Folga"] { border-left-color:var(--cat-fol); }
-    .task-row { display:flex; align-items:flex-start; gap:9px; }
-    .task-check { width:22px; height:22px; accent-color:var(--success); cursor:pointer; flex-shrink:0; margin-top:1px; }
-    .task-title { font-size:.84rem; font-weight:700; color:var(--text); line-height:1.3; }
-    .task-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; padding-left:31px; }
-    .task-quota { font-size:.74rem; font-weight:700; color:var(--text-subtle); background:var(--bg-soft); padding:2px 7px; border-radius:6px; }
-    .move-btn { border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted); font-size:.74rem; font-weight:700; padding:4px 8px; border-radius:7px; cursor:pointer; }
+    .task-card[data-cat="Específicos"], .task-card[data-cat="Específicos"]:hover { border-left-color:var(--cat-esp); }
+    .task-card[data-cat="Gerais"], .task-card[data-cat="Gerais"]:hover { border-left-color:var(--cat-ger); }
+    .task-card[data-cat="Misto"], .task-card[data-cat="Misto"]:hover { border-left-color:var(--cat-mis); }
+    .task-card[data-cat="Simulado"], .task-card[data-cat="Simulado"]:hover { border-left-color:var(--cat-sim); }
+    .task-card[data-cat="Folga"], .task-card[data-cat="Folga"]:hover { border-left-color:var(--cat-fol); }
+    .task-check { width:20px; height:20px; accent-color:var(--success); cursor:pointer; flex-shrink:0; }
+    .task-title { min-width:0; font-size:.84rem; font-weight:700; color:var(--text); line-height:1.34; overflow-wrap:break-word; transition:color .15s ease; }
+    .task-card:hover .task-title { color:var(--accent); }
+    .task-menu-btn { position:relative; width:26px; height:26px; flex-shrink:0; margin:-3px -3px -3px 0; border:none; background:transparent; color:var(--text-subtle); border-radius:7px; font-size:1.05rem; line-height:1; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; transition:background-color .15s ease, color .15s ease; }
+    .task-menu-btn:hover, .task-menu-btn[aria-expanded="true"] { background:var(--bg-soft); color:var(--text); }
+    .task-card.has-link .task-menu-btn::after { content:''; position:absolute; top:3px; right:3px; width:6px; height:6px; border-radius:50%; background:var(--accent); }
+    @media (min-width:768px) {
+      .task-card { grid-template-columns:1fr auto; grid-template-rows:auto auto; row-gap:7px; column-gap:6px; padding:9px 9px 11px 10px; }
+      .task-check { grid-column:1; grid-row:1; justify-self:start; width:18px; height:18px; }
+      .task-menu-btn { grid-column:2; grid-row:1; justify-self:end; width:24px; height:24px; margin:-2px -3px -2px 0; }
+      .task-title { grid-column:1 / -1; grid-row:2; font-size:.83rem; }
+    }
+
+    .card-menu { position:fixed; z-index:90; min-width:196px; background:var(--bg-elev); border:1px solid var(--border-strong); border-radius:12px; padding:6px; box-shadow:var(--shadow-md); display:none; flex-direction:column; gap:2px; }
+    .card-menu.open { display:flex; }
+    .card-menu-item { width:100%; display:flex; align-items:center; gap:8px; border:none; background:transparent; color:var(--text); font-size:.83rem; font-weight:600; font-family:inherit; padding:9px 10px; border-radius:8px; cursor:pointer; text-align:left; }
+    .card-menu-item:hover { background:var(--bg-soft); }
+    .card-menu-item.mobile-only { display:flex; }
+    .link-status { font-size:.78rem; color:var(--text-subtle); background:var(--bg-soft); padding:9px 11px; border-radius:9px; word-break:break-all; }
+    .link-status strong { color:var(--text); }
+    .link-status.custom { border:1px solid var(--accent-soft); }
+    .field-hint { font-size:.76rem; color:var(--text-subtle); }
 
     .mobile-day-stack { display:flex; flex-direction:column; gap:12px; }
     .mobile-day-box { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
@@ -251,7 +270,7 @@
       <div class="section-head">
         <div>
           <h2>1. Cronograma Semanal</h2>
-          <p class="section-sub">Arraste os cards entre os dias no desktop ou use <strong>⇄ Mover</strong> no celular.</p>
+          <p class="section-sub">Clique no card para abrir o caderno no TEC Concursos, arraste entre os dias ou use <strong>⋮</strong> para gerenciar o link.</p>
         </div>
         <div class="head-actions">
           <button class="btn mobile-only" id="btn-toggle-sched-view">Ver Tabela</button>
@@ -397,6 +416,33 @@
     </div>
   </div>
 
+  <div class="overlay" id="overlay-link">
+    <div class="modal">
+      <h3 id="link-modal-title">Gerenciar Link do Caderno</h3>
+      <div class="link-status" id="link-modal-info"></div>
+      <div class="field">
+        <label for="link-url-input">URL do caderno no TEC Concursos</label>
+        <input id="link-url-input" type="url" inputmode="url" placeholder="https://www.tecconcursos.com.br/questoes/cadernos/..." autocomplete="off" spellcheck="false" />
+        <span class="field-hint">Deixe em branco para abrir o site padrão (tecconcursos.com.br).</span>
+      </div>
+      <label id="link-apply-all-wrap" style="display:flex;align-items:center;gap:8px;font-size:.84rem;cursor:pointer;" class="hidden">
+        <input type="checkbox" id="chk-link-apply-all" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+        <span id="link-apply-all-label">Aplicar a todos os cards deste tópico na semana</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-danger hidden" id="btn-remove-link">Usar Padrão</button>
+        <button type="button" class="btn" data-close="overlay-link">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-link">Salvar Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-menu" id="card-popover-menu" role="menu">
+    <button type="button" class="card-menu-item" id="btn-menu-manage-link" role="menuitem">🔗 Gerenciar link</button>
+    <button type="button" class="card-menu-item" id="btn-menu-open-link" role="menuitem">↗️ Abrir em nova aba</button>
+    <button type="button" class="card-menu-item mobile-only" id="btn-menu-move-card" role="menuitem">⇄ Mover de dia</button>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -405,6 +451,13 @@
       const PIN_KEY = 'painel_concursos_ti_pin';
       const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
       const DAYS_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const DEFAULT_TEC_URL = 'https://www.tecconcursos.com.br';
+      const BANESTES_DEFAULT_URLS = {
+        c1: 'https://www.tecconcursos.com.br/questoes/cadernos/111340529',
+        c9: 'https://www.tecconcursos.com.br/questoes/cadernos/111340529',
+        c3: 'https://www.tecconcursos.com.br/questoes/cadernos/111285595',
+        c10: 'https://www.tecconcursos.com.br/questoes/cadernos/111285595'
+      };
 
       const memStore = {};
       const safeStorage = {
@@ -415,8 +468,31 @@
 
       const getTodayIndex = () => { const d = new Date().getDay(); return d === 0 ? 6 : d - 1; };
 
-      function defaultBanestesCards() {
-        return [
+      function sanitizeCardUrl(raw) {
+        const trimmed = String(raw ?? '').trim();
+        if (!trimmed) return '';
+        const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        try {
+          const u = new URL(withProto);
+          if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname.includes('.')) return null;
+          return u.href;
+        } catch { return null; }
+      }
+
+      function getCardHref(card) {
+        const valid = card && card.url ? sanitizeCardUrl(card.url) : '';
+        return valid || DEFAULT_TEC_URL;
+      }
+
+      function hasCustomCardUrl(card) {
+        const valid = card && card.url ? sanitizeCardUrl(card.url) : '';
+        if (!valid) return false;
+        const norm = valid.replace(/\/+$/, '');
+        return norm !== DEFAULT_TEC_URL && norm !== 'https://tecconcursos.com.br';
+      }
+
+      function defaultBanestesCards(withDefaultLinks = true) {
+        const cards = [
           { id: 'c1', title: 'Programação, Desenv. Web e Mobile', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 0, done: false },
           { id: 'c2', title: 'Língua Portuguesa', cat: 'Gerais', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 0, done: false },
           { id: 'c3', title: 'Processo de Desenv. e Arquitetura', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 1, done: false },
@@ -432,6 +508,25 @@
           { id: 'c13', title: 'Correção e revisão dos erros', cat: 'Simulado', minQ: 0, maxQ: 0, labelQ: 'Revisão', day: 5, done: false },
           { id: 'c14', title: 'Folga total', cat: 'Folga', minQ: 0, maxQ: 0, labelQ: '0q', day: 6, done: false }
         ];
+        return cards.map(c => ({ ...c, url: withDefaultLinks ? (BANESTES_DEFAULT_URLS[c.id] || '') : '' }));
+      }
+
+      function normalizeState(s) {
+        if (!s || !Array.isArray(s.contests)) return s;
+        s.contests.forEach(contest => {
+          const isBanestes = contest.id === 'banestes-2027' || contest.isDefault;
+          const seedList = list => {
+            if (!Array.isArray(list)) return;
+            list.forEach(card => {
+              if (card.url === undefined) {
+                card.url = isBanestes ? (BANESTES_DEFAULT_URLS[card.id] || '') : '';
+              }
+            });
+          };
+          seedList(contest.cards);
+          seedList(contest.defaultCards);
+        });
+        return s;
       }
 
       function defaultBanestesContest() {
@@ -488,11 +583,11 @@
         try {
           const parsed = JSON.parse(raw);
           if (!parsed || !Array.isArray(parsed.contests) || !parsed.contests.length) return createInitialState();
-          return Object.assign(createInitialState(), parsed);
+          return normalizeState(Object.assign(createInitialState(), parsed));
         } catch { return createInitialState(); }
       }
 
-      let state = loadState(), draggedCardId = null, movingCardId = null, deferredInstallPrompt = null, syncTimer = null;
+      let state = loadState(), draggedCardId = null, movingCardId = null, openMenuCardId = null, editingLinkCardId = null, justDragged = false, deferredInstallPrompt = null, syncTimer = null;
 
       const getPin = () => safeStorage.get(PIN_KEY) || '';
       const canCallApi = () => window.location.protocol.startsWith('http') && !!getPin();
@@ -545,7 +640,7 @@
             const remoteTs = payload.updatedAt ? Date.parse(payload.updatedAt) : 0;
             const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
             if (forceOverwrite || remoteTs >= localTs) {
-              state = Object.assign(createInitialState(), payload.data, { updatedAt: payload.updatedAt });
+              state = normalizeState(Object.assign(createInitialState(), payload.data, { updatedAt: payload.updatedAt }));
               safeStorage.set(STORAGE_KEY, JSON.stringify(state));
               renderAll();
               if (forceOverwrite) toast('JSON atualizado da nuvem');
@@ -646,19 +741,21 @@
           </div>`;
       }
 
-      const cardHTML = card => `
-        <div class="task-card ${card.done ? 'done' : ''}" draggable="true" data-card-id="${esc(card.id)}" data-cat="${esc(card.cat)}">
-          <div class="task-row">
-            <input type="checkbox" class="task-check" data-toggle-card="${esc(card.id)}" ${card.done ? 'checked' : ''} />
+      const cardHTML = card => {
+        const custom = hasCustomCardUrl(card);
+        const tip = custom
+          ? 'Abrir caderno no TEC Concursos (nova aba)'
+          : 'Abrir TEC Concursos (nova aba) — use ⋮ para adicionar link do caderno';
+        return `
+          <div class="task-card ${card.done ? 'done' : ''} ${custom ? 'has-link' : ''}" draggable="true" role="link" tabindex="0" data-card-id="${esc(card.id)}" data-cat="${esc(card.cat)}" title="${esc(tip)}">
+            <input type="checkbox" class="task-check" data-toggle-card="${esc(card.id)}" ${card.done ? 'checked' : ''} aria-label="Marcar ${esc(card.title)} como concluído" />
             <div class="task-title">${esc(card.title)}</div>
-          </div>
-          <div class="task-foot">
-            <span class="task-quota nums">${esc(card.labelQ)}</span>
-            <button class="move-btn" data-move-card="${esc(card.id)}">⇄ Mover</button>
-          </div>
-        </div>`;
+            <button type="button" class="task-menu-btn" data-card-menu="${esc(card.id)}" aria-label="Opções de ${esc(card.title)}" aria-haspopup="menu" aria-expanded="false" title="Gerenciar link">⋮</button>
+          </div>`;
+      };
 
       function renderSchedule() {
+        closeCardMenu();
         const c = activeContest(), todayIdx = getTodayIndex(), isMobile = window.innerWidth < 768;
         const container = document.getElementById('schedule-container');
         const toggleBtn = document.getElementById('btn-toggle-sched-view');
@@ -689,8 +786,21 @@
 
       function bindDragDrop() {
         document.querySelectorAll('.task-card').forEach(el => {
-          el.addEventListener('dragstart', e => { draggedCardId = el.dataset.cardId; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', draggedCardId); });
-          el.addEventListener('dragend', () => { el.classList.remove('dragging'); document.querySelectorAll('.day-col.drag-over').forEach(d => d.classList.remove('drag-over')); draggedCardId = null; });
+          el.addEventListener('dragstart', e => {
+            if (e.target.closest('.task-check, .task-menu-btn')) { e.preventDefault(); return; }
+            closeCardMenu();
+            draggedCardId = el.dataset.cardId;
+            justDragged = true;
+            el.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', draggedCardId);
+          });
+          el.addEventListener('dragend', () => {
+            el.classList.remove('dragging');
+            document.querySelectorAll('.day-col.drag-over').forEach(d => d.classList.remove('drag-over'));
+            draggedCardId = null;
+            setTimeout(() => { justDragged = false; }, 120);
+          });
         });
         document.querySelectorAll('.day-col[data-drop-day]').forEach(col => {
           col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
@@ -837,7 +947,106 @@
         openOverlay('overlay-move');
       }
 
+      function openCardLink(cardId) {
+        const card = activeContest().cards.find(x => x.id === cardId);
+        if (!card) return;
+        window.open(getCardHref(card), '_blank', 'noopener,noreferrer');
+      }
+
+      function closeCardMenu() {
+        if (!openMenuCardId) return;
+        const menu = document.getElementById('card-popover-menu');
+        if (menu) menu.classList.remove('open');
+        const prevBtn = document.querySelector(`[data-card-menu="${CSS.escape(openMenuCardId)}"]`);
+        if (prevBtn) prevBtn.setAttribute('aria-expanded', 'false');
+        openMenuCardId = null;
+      }
+
+      function toggleCardMenu(btn) {
+        const cardId = btn.dataset.cardMenu;
+        if (openMenuCardId === cardId) { closeCardMenu(); return; }
+        closeCardMenu();
+        const card = activeContest().cards.find(x => x.id === cardId);
+        if (!card) return;
+        openMenuCardId = cardId;
+        btn.setAttribute('aria-expanded', 'true');
+        const menu = document.getElementById('card-popover-menu');
+        document.getElementById('btn-menu-manage-link').textContent = hasCustomCardUrl(card) ? '🔗 Gerenciar link' : '🔗 Adicionar link';
+        menu.classList.add('open');
+        const rect = btn.getBoundingClientRect();
+        const menuRect = menu.getBoundingClientRect();
+        let left = rect.right - menuRect.width;
+        if (left < 10) left = Math.min(rect.left, window.innerWidth - menuRect.width - 10);
+        if (left + menuRect.width > window.innerWidth - 10) left = window.innerWidth - menuRect.width - 10;
+        let top = rect.bottom + 6;
+        if (top + menuRect.height > window.innerHeight - 12) top = Math.max(10, rect.top - menuRect.height - 6);
+        menu.style.left = `${Math.max(10, left)}px`;
+        menu.style.top = `${Math.max(10, top)}px`;
+      }
+
+      function openLinkModal(cardId) {
+        const c = activeContest(), card = c.cards.find(x => x.id === cardId);
+        if (!card) return;
+        editingLinkCardId = cardId;
+        const custom = hasCustomCardUrl(card);
+        const currentHref = getCardHref(card);
+        document.getElementById('link-modal-title').textContent = custom ? 'Gerenciar Link do Caderno' : 'Adicionar Link do Caderno';
+        const infoEl = document.getElementById('link-modal-info');
+        infoEl.className = 'link-status' + (custom ? ' custom' : '');
+        infoEl.innerHTML = `<div><strong>${esc(card.title)}</strong></div><div style="margin-top:3px;">${custom ? `Caderno vinculado: ${esc(currentHref)}` : `Usando link padrão: ${esc(DEFAULT_TEC_URL)}`}</div>`;
+        const input = document.getElementById('link-url-input');
+        input.value = custom ? currentHref : '';
+        const sameTitleCount = c.cards.filter(x => x.title === card.title).length;
+        const applyAllWrap = document.getElementById('link-apply-all-wrap');
+        const applyAllChk = document.getElementById('chk-link-apply-all');
+        if (sameTitleCount > 1) {
+          applyAllWrap.classList.remove('hidden');
+          applyAllChk.checked = true;
+          document.getElementById('link-apply-all-label').textContent = `Aplicar aos ${sameTitleCount} cards de "${card.title}" nesta semana`;
+        } else {
+          applyAllWrap.classList.add('hidden');
+          applyAllChk.checked = false;
+        }
+        document.getElementById('btn-remove-link').classList.toggle('hidden', !custom);
+        openOverlay('overlay-link');
+        setTimeout(() => input.focus(), 40);
+      }
+
+      function saveCardLink(rawValue) {
+        const c = activeContest(), card = c.cards.find(x => x.id === editingLinkCardId);
+        if (!card) return;
+        const cleanUrl = sanitizeCardUrl(rawValue);
+        if (cleanUrl === null) {
+          toast('Informe uma URL válida (ex: https://www.tecconcursos.com.br/...)');
+          return;
+        }
+        const applyAll = !document.getElementById('link-apply-all-wrap').classList.contains('hidden') && document.getElementById('chk-link-apply-all').checked;
+        const updateList = list => {
+          if (!Array.isArray(list)) return;
+          list.forEach(item => {
+            if (applyAll ? item.title === card.title : item.id === card.id) item.url = cleanUrl;
+          });
+        };
+        updateList(c.cards);
+        updateList(c.defaultCards);
+        saveState();
+        closeOverlay('overlay-link');
+        editingLinkCardId = null;
+        renderSchedule();
+        toast(cleanUrl ? 'Link do caderno salvo!' : 'Link padrão do TEC Concursos restaurado');
+      }
+
       document.addEventListener('click', async e => {
+        if (e.target.closest('#btn-menu-manage-link')) { const id = openMenuCardId; closeCardMenu(); if (id) openLinkModal(id); return; }
+        if (e.target.closest('#btn-menu-open-link')) { const id = openMenuCardId; closeCardMenu(); if (id) openCardLink(id); return; }
+        if (e.target.closest('#btn-menu-move-card')) { const id = openMenuCardId; closeCardMenu(); if (id) openMoveSheet(id); return; }
+        const cardMenuBtn = e.target.closest('[data-card-menu]');
+        if (cardMenuBtn) { e.stopPropagation(); toggleCardMenu(cardMenuBtn); return; }
+        if (!e.target.closest('#card-popover-menu')) closeCardMenu();
+
+        if (e.target.closest('#btn-save-link')) { saveCardLink(document.getElementById('link-url-input').value); return; }
+        if (e.target.closest('#btn-remove-link')) { saveCardLink(''); return; }
+
         const closeTarget = e.target.closest('[data-close]');
         if (closeTarget) { closeOverlay(closeTarget.dataset.close); return; }
         if (e.target.classList.contains('overlay')) { e.target.classList.remove('open'); return; }
@@ -859,14 +1068,24 @@
         if (e.target.closest('#btn-hero-details')) { state.heroDetailsOpen = !state.heroDetailsOpen; saveState(); renderHero(); return; }
         if (e.target.closest('#btn-toggle-struct')) { state.structCollapsed = !state.structCollapsed; saveState(); renderStructure(); return; }
         if (e.target.closest('#btn-toggle-sched-view')) { state.mobileSchedTable = !state.mobileSchedTable; saveState(); renderSchedule(); return; }
-        if (e.target.closest('#btn-restore-schedule')) { const c = activeContest(); const dm = Object.fromEntries(c.cards.map(x => [x.id, x.done])); c.cards = c.defaultCards.map(x => ({ ...x, done: !!dm[x.id] })); saveState(); renderSchedule(); toast('Cronograma restaurado'); return; }
+        if (e.target.closest('#btn-restore-schedule')) {
+          const c = activeContest();
+          const dm = Object.fromEntries(c.cards.map(x => [x.id, x.done]));
+          const um = Object.fromEntries(c.cards.map(x => [x.id, x.url]));
+          c.cards = c.defaultCards.map(x => ({ ...x, done: !!dm[x.id], url: um[x.id] !== undefined ? um[x.id] : (x.url || '') }));
+          saveState(); renderSchedule(); toast('Cronograma restaurado'); return;
+        }
 
         const pickDay = e.target.closest('[data-pick-day]');
         if (pickDay) { state.selectedMobileDay = pickDay.dataset.pickDay === 'all' ? 'all' : Number(pickDay.dataset.pickDay); saveState(); renderSchedule(); return; }
-        const moveBtn = e.target.closest('[data-move-card]');
-        if (moveBtn) { openMoveSheet(moveBtn.dataset.moveCard); return; }
         const confirmMove = e.target.closest('[data-confirm-move]');
         if (confirmMove && movingCardId) { moveCardToDay(movingCardId, Number(confirmMove.dataset.confirmMove)); closeOverlay('overlay-move'); movingCardId = null; return; }
+
+        const taskCard = e.target.closest('.task-card');
+        if (taskCard && !e.target.closest('.task-check, .task-menu-btn')) {
+          if (!justDragged) openCardLink(taskCard.dataset.cardId);
+          return;
+        }
 
         const stepBtn = e.target.closest('[data-q-step]');
         if (stepBtn) { const blk = activeContest().blocks.find(b => b.id === stepBtn.dataset.qStep); if (blk) { blk.done = Math.max(0, (Number(blk.done) || 0) + Number(stepBtn.dataset.delta)); saveState(); renderDistribution(); renderHero(); } return; }
@@ -876,8 +1095,10 @@
           if (document.getElementById('chk-reset-save-history').checked) recordWeekSnapshot();
           const c = activeContest();
           c.blocks.forEach(b => b.done = 0);
-          if (document.getElementById('chk-reset-restore-days').checked) c.cards = c.defaultCards.map(x => ({ ...x, done: false }));
-          else c.cards.forEach(x => x.done = false);
+          if (document.getElementById('chk-reset-restore-days').checked) {
+            const um = Object.fromEntries(c.cards.map(x => [x.id, x.url]));
+            c.cards = c.defaultCards.map(x => ({ ...x, done: false, url: um[x.id] !== undefined ? um[x.id] : (x.url || '') }));
+          } else c.cards.forEach(x => x.done = false);
           saveState(); closeOverlay('overlay-reset'); renderAll(); toast('Semana resetada'); return;
         }
 
@@ -901,7 +1122,7 @@
         if (e.target.closest('#btn-download-json')) { const url = URL.createObjectURL(new Blob([document.getElementById('json-textarea').value], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `aprova-lucao-fogao-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); toast('Download iniciado'); return; }
         if (e.target.closest('#btn-pick-file')) { document.getElementById('json-file-input').click(); return; }
         if (e.target.closest('#btn-apply-import')) {
-          try { const parsed = JSON.parse(document.getElementById('json-textarea').value); if (!parsed || !Array.isArray(parsed.contests) || !parsed.contests.length) throw 0; state = Object.assign(createInitialState(), parsed); saveState(); closeOverlay('overlay-json'); renderAll(); toast('Backup importado'); }
+          try { const parsed = JSON.parse(document.getElementById('json-textarea').value); if (!parsed || !Array.isArray(parsed.contests) || !parsed.contests.length) throw 0; state = normalizeState(Object.assign(createInitialState(), parsed)); saveState(); closeOverlay('overlay-json'); renderAll(); toast('Backup importado'); }
           catch { toast('JSON inválido'); }
           return;
         }
@@ -910,12 +1131,38 @@
           const name = document.getElementById('nc-name').value.trim();
           if (!name) { toast('Informe o nome do concurso'); return; }
           const id = 'c-' + Date.now(), base = defaultBanestesContest();
-          state.contests.push({ ...base, id, name, isDefault: false, role: document.getElementById('nc-role').value.trim() || 'Analista de TI', board: document.getElementById('nc-board').value.trim() || 'A definir', examDate: document.getElementById('nc-date').value || '2027-01-31', examShift: '', duration: '4h', format: document.getElementById('nc-format').value.trim() || 'Etapa única objetiva', criteria: 'Média mínima >= 6,00', blocks: base.blocks.map(b => ({ ...b, done: 0 })), cards: defaultBanestesCards(), defaultCards: defaultBanestesCards() });
+          state.contests.push({ ...base, id, name, isDefault: false, role: document.getElementById('nc-role').value.trim() || 'Analista de TI', board: document.getElementById('nc-board').value.trim() || 'A definir', examDate: document.getElementById('nc-date').value || '2027-01-31', examShift: '', duration: '4h', format: document.getElementById('nc-format').value.trim() || 'Etapa única objetiva', criteria: 'Média mínima >= 6,00', blocks: base.blocks.map(b => ({ ...b, done: 0 })), cards: defaultBanestesCards(false), defaultCards: defaultBanestesCards(false) });
           state.activeContestId = id; saveState(); closeOverlay('overlay-new'); document.getElementById('nc-name').value = ''; renderAll(); toast(`${name} adicionado`); return;
         }
         if (e.target.closest('#btn-install-desktop') || e.target.closest('#btn-install-mobile')) {
           closeOverlay('overlay-actions');
           if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; document.getElementById('btn-install-desktop').classList.add('hidden'); document.getElementById('btn-install-mobile').classList.add('hidden'); }); }
+        }
+      });
+
+      document.addEventListener('auxclick', e => {
+        if (e.button !== 1) return;
+        const taskCard = e.target.closest('.task-card');
+        if (taskCard && !e.target.closest('.task-check, .task-menu-btn')) {
+          e.preventDefault();
+          openCardLink(taskCard.dataset.cardId);
+        }
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeCardMenu();
+          document.querySelectorAll('.overlay.open').forEach(o => o.classList.remove('open'));
+          return;
+        }
+        if (e.key === 'Enter' && e.target.id === 'link-url-input') {
+          e.preventDefault();
+          saveCardLink(e.target.value);
+          return;
+        }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('task-card')) {
+          e.preventDefault();
+          openCardLink(e.target.dataset.cardId);
         }
       });
 
@@ -951,8 +1198,9 @@
       ['sec-cronograma', 'sec-distribuicao', 'sec-estrutura', 'sec-simulador'].forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
 
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('btn-install-desktop').classList.remove('hidden'); document.getElementById('btn-install-mobile').classList.remove('hidden'); });
+      window.addEventListener('scroll', closeCardMenu, true);
       let lastWidth = window.innerWidth;
-      window.addEventListener('resize', () => { const crossed = (lastWidth < 768 && window.innerWidth >= 768) || (lastWidth >= 768 && window.innerWidth < 768); lastWidth = window.innerWidth; if (crossed) { renderSchedule(); renderDistribution(); } });
+      window.addEventListener('resize', () => { closeCardMenu(); const crossed = (lastWidth < 768 && window.innerWidth >= 768) || (lastWidth >= 768 && window.innerWidth < 768); lastWidth = window.innerWidth; if (crossed) { renderSchedule(); renderDistribution(); } });
 
       renderAll();
       if (canCallApi()) pullStateFromCloud(false);
