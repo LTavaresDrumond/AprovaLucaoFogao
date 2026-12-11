@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Environment / Secrets
+.env
+.env.*
+
+# Vercel / Local build artifacts
+.vercel
+node_modules/

@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Concursos TI" />
+  <title>AprovaLucaoFogao — Painel de Concursos TI</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root {
+      --bg:#f8fafc; --bg-elev:#ffffff; --bg-soft:#f1f5f9; --bg-glass:rgba(248,250,252,.86);
+      --text:#0f172a; --text-muted:#475569; --text-subtle:#64748b;
+      --border:#e2e8f0; --border-strong:#cbd5e1;
+      --accent:#2563eb; --accent-soft:rgba(37,99,235,.12);
+      --success:#16a34a; --success-soft:rgba(22,163,74,.14);
+      --gold:#d97706; --danger:#dc2626; --danger-soft:rgba(220,38,38,.12);
+      --cat-esp:#2563eb; --cat-ger:#0d9488; --cat-mis:#9333ea; --cat-sim:#d97706; --cat-fol:#64748b;
+      --shadow-sm:0 1px 2px rgba(15,23,42,.06); --shadow-md:0 8px 24px rgba(15,23,42,.10);
+      --radius:14px; --radius-sm:10px; --nav-h:56px; --subnav-h:44px; --bottom-h:64px;
+    }
+    [data-theme="dark"] {
+      --bg:#0b1120; --bg-elev:#111827; --bg-soft:#1e293b; --bg-glass:rgba(11,17,32,.86);
+      --text:#f8fafc; --text-muted:#cbd5e1; --text-subtle:#94a3b8;
+      --border:rgba(148,163,184,.16); --border-strong:rgba(148,163,184,.28);
+      --accent:#3b82f6; --accent-soft:rgba(59,130,246,.18);
+      --success:#22c55e; --success-soft:rgba(34,197,94,.16);
+      --gold:#f59e0b; --danger:#ef4444; --danger-soft:rgba(239,68,68,.16);
+      --cat-esp:#60a5fa; --cat-ger:#2dd4bf; --cat-mis:#c084fc; --cat-sim:#fbbf24; --cat-fol:#94a3b8;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.35); --shadow-md:0 12px 30px rgba(0,0,0,.45);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { scroll-behavior:smooth; -webkit-tap-highlight-color:transparent; }
+    body {
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+      background:var(--bg); color:var(--text); line-height:1.45; min-height:100vh;
+      padding-bottom:calc(var(--bottom-h) + env(safe-area-inset-bottom, 0px) + 24px);
+    }
+    @media (min-width:768px) { body { padding-bottom:48px; } }
+    .nums { font-variant-numeric:tabular-nums; }
+
+    .topbar { position:sticky; top:0; z-index:40; background:var(--bg-glass); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--border); }
+    .topbar-inner { max-width:1360px; margin:0 auto; padding:8px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:var(--nav-h); }
+    .brand-and-tabs { display:flex; align-items:center; gap:10px; min-width:0; flex:1; overflow:hidden; }
+    .brand { font-weight:800; font-size:.95rem; letter-spacing:-.02em; white-space:nowrap; display:flex; align-items:center; gap:8px; }
+    .brand-dot { width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); flex-shrink:0; }
+    .contest-tabs { display:flex; align-items:center; gap:6px; overflow-x:auto; scrollbar-width:none; padding:2px 0; }
+    .contest-tabs::-webkit-scrollbar { display:none; }
+    .contest-tab { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--bg-elev); color:var(--text-muted); font-size:.82rem; font-weight:600; padding:6px 11px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .contest-tab.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .contest-tab .del-tab { font-size:.9rem; line-height:1; opacity:.75; padding:0 2px; }
+    .contest-tab.add-btn { border-style:dashed; background:transparent; color:var(--text-subtle); }
+    .top-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    .desktop-only { display:none; }
+    .mobile-only { display:inline-flex; }
+    @media (min-width:768px) { .desktop-only { display:inline-flex; } .mobile-only { display:none !important; } }
+
+    .sync-pill { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--border); background:var(--bg-elev); color:var(--text-muted); font-size:.78rem; font-weight:700; padding:6px 10px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .sync-dot { width:8px; height:8px; border-radius:50%; background:var(--text-subtle); }
+    .sync-pill.ok { border-color:var(--success-soft); color:var(--success); }
+    .sync-pill.ok .sync-dot { background:var(--success); }
+    .sync-pill.busy { border-color:var(--accent-soft); color:var(--accent); }
+    .sync-pill.busy .sync-dot { background:var(--accent); }
+    .sync-pill.err { border-color:var(--danger-soft); color:var(--danger); }
+    .sync-pill.err .sync-dot { background:var(--danger); }
+
+    .subnav { display:none; border-top:1px solid var(--border); }
+    @media (min-width:768px) { .subnav { display:block; } }
+    .subnav-inner { max-width:1360px; margin:0 auto; padding:0 14px; height:var(--subnav-h); display:flex; align-items:center; gap:6px; }
+    .sec-link { text-decoration:none; color:var(--text-subtle); font-size:.83rem; font-weight:600; padding:6px 12px; border-radius:8px; }
+    .sec-link:hover { color:var(--text); background:var(--bg-soft); }
+    .sec-link.active { color:var(--accent); background:var(--accent-soft); }
+
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:1px solid var(--border); background:var(--bg-elev); color:var(--text); font-size:.82rem; font-weight:600; padding:7px 11px; border-radius:9px; cursor:pointer; white-space:nowrap; }
+    .btn:hover { border-color:var(--border-strong); background:var(--bg-soft); }
+    .btn-primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .btn-danger { color:var(--danger); border-color:var(--danger-soft); background:var(--danger-soft); }
+    .btn-icon { width:36px; height:36px; padding:0; font-size:1rem; }
+
+    .container { max-width:1360px; margin:0 auto; padding:14px; display:flex; flex-direction:column; gap:18px; }
+    @media (min-width:768px) { .container { padding:20px 18px; gap:22px; } }
+    section[id] { scroll-margin-top:72px; }
+    @media (min-width:768px) { section[id] { scroll-margin-top:114px; } }
+
+    .hero-card, .card { background:var(--bg-elev); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow-sm); }
+    .hero-card { display:flex; flex-direction:column; gap:12px; }
+    .hero-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .hero-title-wrap h1 { font-size:1.18rem; font-weight:800; letter-spacing:-.02em; }
+    .hero-sub { font-size:.82rem; color:var(--text-subtle); margin-top:2px; }
+    .countdown-pill { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:12px; background:var(--accent-soft); color:var(--accent); font-weight:800; font-size:.88rem; }
+    .hero-progress-wrap { display:flex; flex-direction:column; gap:6px; }
+    .hero-progress-meta { display:flex; justify-content:space-between; align-items:baseline; font-size:.82rem; color:var(--text-muted); gap:8px; }
+    .hero-progress-meta strong { color:var(--text); font-size:.92rem; }
+    .progress-track { width:100%; height:10px; background:var(--bg-soft); border-radius:999px; overflow:hidden; }
+    .progress-fill { height:100%; width:0%; border-radius:999px; background:var(--accent); transition:width .25s ease, background-color .25s ease; }
+    .progress-fill.stage-ok { background:var(--success); }
+    .progress-fill.stage-max { background:linear-gradient(90deg, var(--success), var(--gold)); }
+    .hero-details-toggle { display:inline-flex; align-items:center; justify-content:space-between; width:100%; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted); font-size:.8rem; font-weight:600; cursor:pointer; }
+    .hero-meta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; padding-top:2px; }
+    .hero-meta-grid.hidden { display:none; }
+    .meta-box { background:var(--bg-soft); border-radius:var(--radius-sm); padding:10px 12px; }
+    .meta-label { font-size:.72rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-subtle); font-weight:700; }
+    .meta-val { font-size:.84rem; color:var(--text); margin-top:3px; font-weight:600; }
+
+    .section-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .section-head h2 { font-size:1.02rem; font-weight:800; }
+    .section-sub { font-size:.8rem; color:var(--text-subtle); margin-top:2px; }
+    .head-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+
+    .day-pills { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px; padding-bottom:2px; }
+    .day-pills::-webkit-scrollbar { display:none; }
+    .day-pill { border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted); font-size:.8rem; font-weight:700; padding:7px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+    .day-pill.is-today { border-color:var(--accent); color:var(--accent); }
+    .day-pill.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+    .today-badge { font-size:.65rem; font-weight:800; text-transform:uppercase; padding:2px 6px; border-radius:999px; background:var(--accent); color:#fff; }
+
+    .week-board-wrap { overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+    .week-board { display:grid; grid-template-columns:repeat(7, minmax(172px, 1fr)); gap:10px; min-width:1180px; }
+    .day-col { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; display:flex; flex-direction:column; min-height:290px; }
+    .day-col.today { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent-soft); }
+    .day-col.drag-over { border-color:var(--accent); border-style:dashed; background:var(--accent-soft); }
+    .day-col-head { padding:10px 10px 8px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    .day-col-title { font-size:.86rem; font-weight:800; }
+    .day-cards { padding:8px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .empty-day { font-size:.78rem; color:var(--text-subtle); text-align:center; padding:18px 8px; border:1px dashed var(--border-strong); border-radius:10px; }
+    .day-col-foot { padding:8px 10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; font-size:.76rem; color:var(--text-subtle); font-weight:700; }
+    .day-col-foot strong { color:var(--text); }
+
+    .task-card { background:var(--bg-elev); border:1px solid var(--border); border-left:4px solid var(--cat-esp); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; cursor:grab; box-shadow:var(--shadow-sm); }
+    .task-card.dragging { opacity:.45; transform:scale(.98); }
+    .task-card.done { opacity:.68; }
+    .task-card.done .task-title { text-decoration:line-through; }
+    .task-card[data-cat="Específicos"] { border-left-color:var(--cat-esp); }
+    .task-card[data-cat="Gerais"] { border-left-color:var(--cat-ger); }
+    .task-card[data-cat="Misto"] { border-left-color:var(--cat-mis); }
+    .task-card[data-cat="Simulado"] { border-left-color:var(--cat-sim); }
+    .task-card[data-cat="Folga"] { border-left-color:var(--cat-fol); }
+    .task-row { display:flex; align-items:flex-start; gap:9px; }
+    .task-check { width:22px; height:22px; accent-color:var(--success); cursor:pointer; flex-shrink:0; margin-top:1px; }
+    .task-title { font-size:.84rem; font-weight:700; color:var(--text); line-height:1.3; }
+    .task-foot { display:flex; align-items:center; justify-content:space-between; gap:6px; padding-left:31px; }
+    .task-quota { font-size:.74rem; font-weight:700; color:var(--text-subtle); background:var(--bg-soft); padding:2px 7px; border-radius:6px; }
+    .move-btn { border:1px solid var(--border); background:var(--bg-soft); color:var(--text-muted); font-size:.74rem; font-weight:700; padding:4px 8px; border-radius:7px; cursor:pointer; }
+
+    .mobile-day-stack { display:flex; flex-direction:column; gap:12px; }
+    .mobile-day-box { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+    .mobile-day-box.today { border-color:var(--accent); }
+
+    .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { width:100%; border-collapse:collapse; font-size:.85rem; }
+    th, td { padding:10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    th { font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; color:var(--text-subtle); font-weight:700; background:var(--bg-soft); }
+    .center { text-align:center; }
+    tr.row-highlight td { font-weight:800; background:var(--bg-soft); }
+
+    .tag { display:inline-block; font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--bg-soft); color:var(--text-muted); }
+    .tag-esp { color:var(--cat-esp); background:var(--accent-soft); }
+    .tag-ger { color:var(--cat-ger); background:rgba(13,148,136,.14); }
+    .tag-mis { color:var(--cat-mis); background:rgba(147,51,234,.14); }
+
+    .q-controls { display:inline-flex; align-items:center; gap:4px; }
+    .q-step { min-width:34px; height:34px; border-radius:8px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text); font-weight:700; font-size:.8rem; cursor:pointer; }
+    .q-input { width:58px; height:34px; text-align:center; border:1px solid var(--border); border-radius:8px; background:var(--bg-elev); color:var(--text); font-weight:700; font-size:16px; }
+    .mini-bar { width:100%; min-width:90px; height:8px; background:var(--bg-soft); border-radius:999px; overflow:hidden; margin-top:4px; }
+    .mini-fill { height:100%; background:var(--accent); border-radius:999px; transition:width .2s ease; }
+    .mini-fill.ok { background:var(--success); }
+
+    .dist-mobile-list { display:flex; flex-direction:column; gap:10px; }
+    .dist-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    .dist-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+    .dist-card-title { font-weight:700; font-size:.88rem; }
+    .dist-card-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .footnote { font-size:.78rem; color:var(--text-subtle); margin-top:12px; font-style:italic; }
+
+    .sim-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:768px) { .sim-grid { grid-template-columns:1fr 1fr 260px; align-items:stretch; } }
+    .sim-box { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .sim-head { display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:700; font-size:.88rem; }
+    .sim-range { width:100%; accent-color:var(--accent); cursor:pointer; }
+    .sim-result { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; }
+    .sim-score { font-size:2.1rem; font-weight:900; letter-spacing:-.03em; }
+    .sim-badge { padding:4px 12px; border-radius:999px; font-size:.8rem; font-weight:800; }
+    .sim-badge.pass { background:var(--success-soft); color:var(--success); }
+    .sim-badge.fail { background:var(--danger-soft); color:var(--danger); }
+    .history-empty { font-size:.84rem; color:var(--text-subtle); padding:14px; text-align:center; background:var(--bg-soft); border-radius:10px; }
+
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:45; background:var(--bg-glass); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border-top:1px solid var(--border); padding:6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+    @media (min-width:768px) { .bottom-nav { display:none; } }
+    .bnav-item { text-decoration:none; color:var(--text-subtle); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:5px 4px; border-radius:10px; font-size:.7rem; font-weight:700; }
+    .bnav-item span.ico { font-size:1.15rem; line-height:1.1; }
+    .bnav-item.active { color:var(--accent); background:var(--accent-soft); }
+
+    .overlay { position:fixed; inset:0; z-index:80; background:rgba(2,6,23,.58); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px; }
+    .overlay.open { display:flex; }
+    .overlay.sheet { align-items:flex-end; padding:0; }
+    .modal { width:100%; max-width:480px; background:var(--bg-elev); border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:var(--shadow-md); display:flex; flex-direction:column; gap:14px; max-height:88vh; overflow-y:auto; }
+    .overlay.sheet .modal { max-width:560px; border-radius:20px 20px 0 0; padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .sheet-handle { width:42px; height:5px; border-radius:999px; background:var(--border-strong); margin:-4px auto 4px; }
+    .modal h3 { font-size:1rem; font-weight:800; }
+    .field { display:flex; flex-direction:column; gap:5px; }
+    .field label { font-size:.8rem; font-weight:700; color:var(--text-muted); }
+    .field input, .field textarea { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text); font-size:16px; font-family:inherit; }
+    .modal-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+    .sheet-list { display:flex; flex-direction:column; gap:8px; }
+    .sheet-day-btn { width:100%; display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:var(--bg-soft); color:var(--text); font-size:.9rem; font-weight:700; cursor:pointer; }
+    .sheet-day-btn.current { border-color:var(--accent); background:var(--accent-soft); color:var(--accent); }
+
+    .toast { position:fixed; left:50%; bottom:calc(var(--bottom-h) + 18px); transform:translateX(-50%) translateY(20px); background:var(--text); color:var(--bg); padding:10px 16px; border-radius:999px; font-size:.84rem; font-weight:700; opacity:0; pointer-events:none; transition:all .2s ease; z-index:100; box-shadow:var(--shadow-md); white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media (min-width:768px) { .toast { bottom:24px; } }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-and-tabs">
+        <div class="brand"><span class="brand-dot"></span><span>Concursos TI</span></div>
+        <div class="contest-tabs" id="contest-tabs"></div>
+      </div>
+      <div class="top-actions">
+        <button class="sync-pill" id="btn-sync-pill" title="Sincronização JSON na nuvem">
+          <span class="sync-dot"></span><span id="sync-label">Local</span>
+        </button>
+        <button class="btn desktop-only hidden" id="btn-install-desktop">Instalar App</button>
+        <button class="btn desktop-only" id="btn-reset-desktop">Resetar Semana</button>
+        <button class="btn desktop-only" id="btn-export-desktop">Exportar</button>
+        <button class="btn desktop-only" id="btn-import-desktop">Importar</button>
+        <button class="btn btn-icon" id="btn-theme" title="Alternar tema">☀️</button>
+        <button class="btn btn-icon mobile-only" id="btn-mobile-menu" title="Mais ações">⋮</button>
+      </div>
+    </div>
+    <nav class="subnav" aria-label="Seções">
+      <div class="subnav-inner" id="desktop-subnav">
+        <a class="sec-link active" href="#sec-cronograma">1. Cronograma Semanal</a>
+        <a class="sec-link" href="#sec-distribuicao">2. Distribuição Semanal</a>
+        <a class="sec-link" href="#sec-estrutura">3. Estrutura da Prova</a>
+        <a class="sec-link" href="#sec-simulador">4. Simulador & Histórico</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="hero-card" id="hero-card"></div>
+
+    <section class="card" id="sec-cronograma">
+      <div class="section-head">
+        <div>
+          <h2>1. Cronograma Semanal</h2>
+          <p class="section-sub">Arraste os cards entre os dias no desktop ou use <strong>⇄ Mover</strong> no celular.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn mobile-only" id="btn-toggle-sched-view">Ver Tabela</button>
+          <button class="btn" id="btn-restore-schedule">Restaurar Padrão da Semana</button>
+        </div>
+      </div>
+      <div id="schedule-container"></div>
+    </section>
+
+    <section class="card" id="sec-distribuicao">
+      <div class="section-head">
+        <div>
+          <h2>2. Distribuição Semanal por Bloco</h2>
+          <p class="section-sub">Meta: <strong class="nums">200 a 250</strong> questões/semana (fora o simulado).</p>
+        </div>
+        <div class="head-actions"><span class="tag nums" id="dist-total-badge">0 / 200–250q</span></div>
+      </div>
+      <div id="dist-container"></div>
+      <p class="footnote">Fora do plano de questões diárias — Inglês Técnico e Inéditas PMBOK 8.</p>
+    </section>
+
+    <section class="card" id="sec-estrutura">
+      <div class="section-head">
+        <div>
+          <h2>3. Estrutura da Prova e Peso Real por Questão</h2>
+          <p class="section-sub">Tabela de referência oficial do edital.</p>
+        </div>
+        <button class="btn" id="btn-toggle-struct">Recolher</button>
+      </div>
+      <div id="struct-body"></div>
+    </section>
+
+    <section class="card" id="sec-simulador">
+      <div class="section-head">
+        <div>
+          <h2>4. Simulador de Nota Ponderada</h2>
+          <p class="section-sub">Fórmula oficial: Gerais (peso 1) + Específicos (peso 2). Corte mínimo: <strong class="nums">6,00</strong>.</p>
+        </div>
+      </div>
+      <div class="sim-grid" id="sim-container"></div>
+    </section>
+
+    <section class="card" id="sec-historico">
+      <div class="section-head">
+        <div>
+          <h2>Histórico de Semanas</h2>
+          <p class="section-sub">Salvo no mesmo JSON sincronizado automaticamente em segundo plano.</p>
+        </div>
+        <div class="head-actions"><button class="btn" id="btn-save-week-snapshot">Registrar Semana Atual</button></div>
+      </div>
+      <div id="history-container"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" id="mobile-bnav" aria-label="Navegação inferior">
+    <a class="bnav-item active" href="#sec-cronograma"><span class="ico">📅</span><span>Semana</span></a>
+    <a class="bnav-item" href="#sec-distribuicao"><span class="ico">📊</span><span>Metas</span></a>
+    <a class="bnav-item" href="#sec-estrutura"><span class="ico">📋</span><span>Edital</span></a>
+    <a class="bnav-item" href="#sec-simulador"><span class="ico">🎯</span><span>Nota</span></a>
+  </nav>
+
+  <div class="overlay sheet" id="overlay-move">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <h3 id="move-title">Mover bloco para qual dia?</h3>
+      <div class="sheet-list" id="move-days-list"></div>
+      <div class="modal-actions"><button class="btn" data-close="overlay-move">Cancelar</button></div>
+    </div>
+  </div>
+
+  <div class="overlay sheet" id="overlay-actions">
+    <div class="modal">
+      <div class="sheet-handle"></div>
+      <h3>Ações do Painel</h3>
+      <div class="sheet-list">
+        <button class="sheet-day-btn" id="btn-sync-mobile"><span>☁️ Sincronização na Nuvem (JSON)</span><span>›</span></button>
+        <button class="sheet-day-btn hidden" id="btn-install-mobile"><span>📲 Instalar como App (PWA)</span><span>›</span></button>
+        <button class="sheet-day-btn" id="btn-reset-mobile"><span>🔄 Resetar Semana</span><span>›</span></button>
+        <button class="sheet-day-btn" id="btn-export-mobile"><span>⬇️ Exportar Backup JSON</span><span>›</span></button>
+        <button class="sheet-day-btn" id="btn-import-mobile"><span>⬆️ Importar Backup JSON</span><span>›</span></button>
+      </div>
+      <div class="modal-actions"><button class="btn" data-close="overlay-actions">Fechar</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-sync">
+    <div class="modal">
+      <h3>Sincronização JSON em Segundo Plano</h3>
+      <p style="font-size:.84rem;color:var(--text-muted);">Informe o <strong>PANEL_PIN</strong> cadastrado na Vercel para manter PC e celular sincronizados via <code>/api/state</code>.</p>
+      <div style="font-size:.78rem;color:var(--text-subtle);background:var(--bg-soft);padding:8px 10px;border-radius:8px;" class="nums" id="sync-meta-info"></div>
+      <div class="field">
+        <label>PIN de Acesso (salvo apenas neste navegador)</label>
+        <input id="sync-pin-input" type="password" placeholder="Digite seu PANEL_PIN" autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="btn-sync-disconnect">Usar só Local</button>
+        <button class="btn" id="btn-sync-pull">Baixar da Nuvem</button>
+        <button class="btn btn-primary" id="btn-sync-save">Salvar e Sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-reset">
+    <div class="modal">
+      <h3>Resetar progresso da semana?</h3>
+      <p style="font-size:.86rem;color:var(--text-muted);">Zera as questões feitas na semana e desmarca todos os checkboxes do concurso atual.</p>
+      <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;cursor:pointer;">
+        <input type="checkbox" id="chk-reset-save-history" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+        <span>Salvar resumo desta semana no Histórico antes de zerar</span>
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;cursor:pointer;">
+        <input type="checkbox" id="chk-reset-restore-days" checked style="width:18px;height:18px;accent-color:var(--accent);" />
+        <span>Também restaurar os cards aos dias padrão da semana</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn" data-close="overlay-reset">Cancelar</button>
+        <button class="btn btn-danger" id="btn-confirm-reset">Confirmar Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-new">
+    <div class="modal">
+      <h3>Adicionar Novo Concurso</h3>
+      <div class="field"><label>Nome da aba (ex: SARAH 2027, CONFEF)</label><input id="nc-name" placeholder="Ex: SARAH 2027" /></div>
+      <div class="field"><label>Cargo</label><input id="nc-role" placeholder="Ex: Analista de TI" /></div>
+      <div class="field"><label>Banca</label><input id="nc-board" placeholder="Ex: Cebraspe / FCC" /></div>
+      <div class="field"><label>Data da Prova</label><input id="nc-date" type="date" value="2027-01-31" /></div>
+      <div class="field"><label>Formato / Critério</label><input id="nc-format" placeholder="Ex: 80 questões, objetiva" /></div>
+      <div class="modal-actions">
+        <button class="btn" data-close="overlay-new">Cancelar</button>
+        <button class="btn btn-primary" id="btn-save-contest">Criar Concurso</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay-json">
+    <div class="modal">
+      <h3 id="json-modal-title">Backup JSON</h3>
+      <div class="field"><label id="json-modal-label">Conteúdo JSON</label><textarea id="json-textarea" rows="8" spellcheck="false"></textarea></div>
+      <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" />
+      <div class="modal-actions" id="json-modal-actions"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'painel_concursos_ti_v2';
+      const PIN_KEY = 'painel_concursos_ti_pin';
+      const DAYS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+      const DAYS_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+      const memStore = {};
+      const safeStorage = {
+        get(k) { try { return window.localStorage.getItem(k); } catch { return memStore[k] ?? null; } },
+        set(k, v) { memStore[k] = v; try { window.localStorage.setItem(k, v); } catch {} },
+        del(k) { delete memStore[k]; try { window.localStorage.removeItem(k); } catch {} }
+      };
+
+      const getTodayIndex = () => { const d = new Date().getDay(); return d === 0 ? 6 : d - 1; };
+
+      function defaultBanestesCards() {
+        return [
+          { id: 'c1', title: 'Programação, Desenv. Web e Mobile', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 0, done: false },
+          { id: 'c2', title: 'Língua Portuguesa', cat: 'Gerais', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 0, done: false },
+          { id: 'c3', title: 'Processo de Desenv. e Arquitetura', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 1, done: false },
+          { id: 'c4', title: 'Raciocínio Lógico e Estatística', cat: 'Gerais', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 1, done: false },
+          { id: 'c5', title: 'Banco de Dados', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 2, done: false },
+          { id: 'c6', title: 'Combo: Ética/ESG + Atualidades + Gestão/Gov. TI', cat: 'Misto', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 2, done: false },
+          { id: 'c7', title: 'Combo: Redes/Nuvem + DevOps/SO', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 3, done: false },
+          { id: 'c8', title: 'Segurança da Informação', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 3, done: false },
+          { id: 'c9', title: 'Programação, Desenv. Web e Mobile', cat: 'Específicos', minQ: 20, maxQ: 25, labelQ: '20–25q', day: 4, done: false },
+          { id: 'c10', title: 'Processo de Desenv. e Arquitetura', cat: 'Específicos', minQ: 10, maxQ: 13, labelQ: '10–13q', day: 4, done: false },
+          { id: 'c11', title: 'Combo: Ética/ESG + Atualidades + Gestão/Gov. TI', cat: 'Misto', minQ: 10, maxQ: 12, labelQ: '10–12q', day: 4, done: false },
+          { id: 'c12', title: 'Simulado FCC (prova 2023–2026 Desenv./TI)', cat: 'Simulado', minQ: 50, maxQ: 60, labelQ: '~50–60q', day: 5, done: false, isSim: true },
+          { id: 'c13', title: 'Correção e revisão dos erros', cat: 'Simulado', minQ: 0, maxQ: 0, labelQ: 'Revisão', day: 5, done: false },
+          { id: 'c14', title: 'Folga total', cat: 'Folga', minQ: 0, maxQ: 0, labelQ: '0q', day: 6, done: false }
+        ];
+      }
+
+      function defaultBanestesContest() {
+        return {
+          id: 'banestes-2027',
+          name: 'BANESTES 2027',
+          isDefault: true,
+          role: 'Cód. 04 – Analista de TI (Desenvolvimento de Sistemas)',
+          board: 'FCC',
+          examDate: '2027-02-21',
+          examShift: 'manhã',
+          duration: '4h',
+          format: 'Etapa única, 80 questões (5 alternativas), sem discursiva/títulos',
+          criteria: 'Média ponderada >= 6,00 (sem eliminação por zerar disciplina) + cláusula de barreira nos 242 primeiros (Ampla Concorrência)',
+          weeklyMin: 200,
+          weeklyMax: 250,
+          structure: [
+            { name: 'Conhecimentos Gerais', q: 30, peso: '1', real: '33,3%', val: '0,111', highlight: true },
+            { name: 'Língua Portuguesa', q: 10, peso: '1', real: '11,1%', val: '0,111' },
+            { name: 'Raciocínio Lógico e Estatística', q: 10, peso: '1', real: '11,1%', val: '0,111' },
+            { name: 'Atualidades do Mercado Financeiro e Digital', q: 5, peso: '1', real: '5,6%', val: '0,111' },
+            { name: 'Ética, Compliance e ESG', q: 5, peso: '1', real: '5,6%', val: '0,111' },
+            { name: 'Conhecimentos Específicos (TI)', q: 50, peso: '2', real: '66,7%', val: '0,133', highlight: true },
+            { name: 'Total', q: 80, peso: '—', real: '100%', val: '—', highlight: true }
+          ],
+          blocks: [
+            { id: 'b1', name: 'Programação, Desenv. Web e Mobile', type: 'Específicos', min: 40, max: 50, pct: 20, done: 0 },
+            { id: 'b2', name: 'Processo de Desenv. e Arquitetura de Sistemas', type: 'Específicos', min: 30, max: 38, pct: 15, done: 0 },
+            { id: 'b3', name: 'Banco de Dados', type: 'Específicos', min: 20, max: 25, pct: 10, done: 0 },
+            { id: 'b4', name: 'Redes, Nuvem + DevOps, DevSecOps e SO (combo)', type: 'Específicos', min: 20, max: 25, pct: 10, done: 0 },
+            { id: 'b5', name: 'Segurança da Informação', type: 'Específicos', min: 20, max: 25, pct: 10, done: 0 },
+            { id: 'b6', name: 'Língua Portuguesa', type: 'Gerais', min: 20, max: 25, pct: 10, done: 0 },
+            { id: 'b7', name: 'Raciocínio Lógico e Estatística', type: 'Gerais', min: 20, max: 25, pct: 10, done: 0 },
+            { id: 'b8', name: 'Ética/ESG + Atualidades Merc. Fin. + Gestão/Gov. TI (combo)', type: 'Misto', min: 30, max: 37, pct: 15, done: 0 }
+          ],
+          cards: defaultBanestesCards(),
+          defaultCards: defaultBanestesCards(),
+          sim: { g: 20, e: 34, maxG: 30, maxE: 50, cut: 6.0 }
+        };
+      }
+
+      function createInitialState() {
+        return {
+          version: 2, updatedAt: null, theme: 'dark', activeContestId: 'banestes-2027',
+          structCollapsed: false, heroDetailsOpen: window.innerWidth >= 768,
+          mobileSchedTable: false, selectedMobileDay: getTodayIndex(),
+          history: [], contests: [defaultBanestesContest()]
+        };
+      }
+
+      function loadState() {
+        const raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.contests) || !parsed.contests.length) return createInitialState();
+          return Object.assign(createInitialState(), parsed);
+        } catch { return createInitialState(); }
+      }
+
+      let state = loadState(), draggedCardId = null, movingCardId = null, deferredInstallPrompt = null, syncTimer = null;
+
+      const getPin = () => safeStorage.get(PIN_KEY) || '';
+      const canCallApi = () => window.location.protocol.startsWith('http') && !!getPin();
+      const activeContest = () => state.contests.find(c => c.id === state.activeContestId) || state.contests[0];
+      const esc = str => String(str ?? '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+
+      function setSyncUI(status, text) {
+        document.getElementById('btn-sync-pill').className = 'sync-pill' + (status ? ' ' + status : '');
+        document.getElementById('sync-label').textContent = text;
+      }
+
+      async function pushStateToCloud(silent = true) {
+        if (!canCallApi()) return false;
+        setSyncUI('busy', 'Salvando…');
+        try {
+          const r = await fetch('/api/state', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Panel-Pin': getPin() },
+            body: JSON.stringify({ data: state })
+          });
+          const data = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            setSyncUI('err', r.status === 401 ? 'PIN inválido' : 'Offline');
+            if (!silent) toast(data.error || 'Falha ao salvar na nuvem');
+            return false;
+          }
+          if (data.updatedAt) { state.updatedAt = data.updatedAt; safeStorage.set(STORAGE_KEY, JSON.stringify(state)); }
+          setSyncUI('ok', 'Nuvem');
+          if (!silent) toast('JSON sincronizado na nuvem');
+          return true;
+        } catch {
+          setSyncUI('err', 'Offline');
+          if (!silent) toast('Sem conexão com /api/state');
+          return false;
+        }
+      }
+
+      async function pullStateFromCloud(forceOverwrite = false) {
+        if (!canCallApi()) { setSyncUI('', 'Local'); return false; }
+        setSyncUI('busy', 'Sync…');
+        try {
+          const r = await fetch('/api/state', { headers: { 'X-Panel-Pin': getPin() } });
+          const payload = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            setSyncUI('err', r.status === 401 ? 'PIN inválido' : 'Offline');
+            if (forceOverwrite) toast(payload.error || 'Erro ao sincronizar');
+            return false;
+          }
+          if (payload.exists && payload.data && Array.isArray(payload.data.contests)) {
+            const remoteTs = payload.updatedAt ? Date.parse(payload.updatedAt) : 0;
+            const localTs = state.updatedAt ? Date.parse(state.updatedAt) : 0;
+            if (forceOverwrite || remoteTs >= localTs) {
+              state = Object.assign(createInitialState(), payload.data, { updatedAt: payload.updatedAt });
+              safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+              if (forceOverwrite) toast('JSON atualizado da nuvem');
+            } else { await pushStateToCloud(true); }
+          } else { await pushStateToCloud(true); }
+          setSyncUI('ok', 'Nuvem');
+          return true;
+        } catch { setSyncUI('err', 'Offline'); return false; }
+      }
+
+      function saveState() {
+        state.updatedAt = new Date().toISOString();
+        safeStorage.set(STORAGE_KEY, JSON.stringify(state));
+        if (canCallApi()) {
+          clearTimeout(syncTimer);
+          setSyncUI('busy', 'Salvando…');
+          syncTimer = setTimeout(() => pushStateToCloud(true), 600);
+        }
+      }
+
+      function recordWeekSnapshot() {
+        const c = activeContest();
+        const totalQuestions = c.blocks.reduce((a, b) => a + (Number(b.done) || 0), 0);
+        const simScore = Number(((c.sim.g * (10 / c.sim.maxG) * (1 / 3)) + (c.sim.e * (10 / c.sim.maxE) * (2 / 3))).toFixed(2));
+        state.history = [{
+          id: 'wk-' + Date.now(), contestId: c.id, contestName: c.name,
+          weekLabel: new Date().toLocaleDateString('pt-BR'), totalQuestions, targetMin: c.weeklyMin,
+          completedBlocks: c.cards.filter(x => x.done).length, totalBlocks: c.cards.length,
+          simScore, createdAt: new Date().toISOString()
+        }, ...(state.history || [])].slice(0, 60);
+        saveState(); renderHistory(); toast('Semana registrada no histórico');
+      }
+
+      function toast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+        const meta = document.getElementById('meta-theme-color');
+        if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0b1120' : '#f8fafc');
+      }
+
+      function daysUntil(iso) {
+        if (!iso) return null;
+        const [y, m, d] = iso.split('-').map(Number);
+        const now = new Date();
+        return Math.ceil((new Date(y, m - 1, d) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+      }
+      const formatBrDate = iso => iso ? iso.split('-').reverse().join('/') : '—';
+
+      function dayLoadText(cards) {
+        let minS = 0, maxS = 0, hasSim = false;
+        cards.forEach(c => { minS += c.minQ || 0; maxS += c.maxQ || 0; if (c.isSim) hasSim = true; });
+        return (minS === 0 && maxS === 0) ? '0q' : `${hasSim ? '~' : ''}${minS} a ${maxS}q`;
+      }
+
+      function renderTabs() {
+        document.getElementById('contest-tabs').innerHTML = state.contests.map(c => `
+          <button class="contest-tab ${c.id === state.activeContestId ? 'active' : ''}" data-select-contest="${esc(c.id)}">
+            <span>${esc(c.name)}</span>
+            ${!c.isDefault ? `<span class="del-tab" data-del-contest="${esc(c.id)}" title="Remover concurso">×</span>` : ''}
+          </button>
+        `).join('') + `<button class="contest-tab add-btn" id="btn-open-new">+ Novo</button>`;
+      }
+
+      function renderHero() {
+        const c = activeContest();
+        const totalDone = c.blocks.reduce((a, b) => a + (Number(b.done) || 0), 0);
+        const pct = Math.min(100, Math.round((totalDone / c.weeklyMin) * 100));
+        const stageClass = totalDone >= c.weeklyMax ? 'stage-max' : (totalDone >= c.weeklyMin ? 'stage-ok' : '');
+        const rem = daysUntil(c.examDate);
+        const cdText = rem === null ? 'Sem data' : rem > 0 ? `Faltam ${rem} dias` : rem === 0 ? 'É HOJE!' : `Realizada há ${Math.abs(rem)}d`;
+
+        document.getElementById('hero-card').innerHTML = `
+          <div class="hero-top">
+            <div class="hero-title-wrap"><h1>${esc(c.name)}</h1><div class="hero-sub">${esc(c.role)}</div></div>
+            <div class="countdown-pill nums">⏳ ${esc(cdText)} · ${esc(formatBrDate(c.examDate))}</div>
+          </div>
+          <div class="hero-progress-wrap">
+            <div class="hero-progress-meta">
+              <span>Progresso semanal (meta ${c.weeklyMin}–${c.weeklyMax}q)</span>
+              <strong class="nums">${totalDone} / ${c.weeklyMin}q (${pct}%)</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill ${stageClass}" style="width:${pct}%"></div></div>
+          </div>
+          <button class="hero-details-toggle" id="btn-hero-details">
+            <span>Detalhes da prova (${esc(c.board)} · ${esc(c.duration || '—')})</span><span>${state.heroDetailsOpen ? '▲' : '▾'}</span>
+          </button>
+          <div class="hero-meta-grid ${state.heroDetailsOpen ? '' : 'hidden'}">
+            <div class="meta-box"><div class="meta-label">Cargo</div><div class="meta-val">${esc(c.role)}</div></div>
+            <div class="meta-box"><div class="meta-label">Banca & Prova</div><div class="meta-val nums">${esc(c.board)} · ${esc(formatBrDate(c.examDate))} ${c.examShift ? `(${esc(c.examShift)})` : ''} · ${esc(c.duration || '—')}</div></div>
+            <div class="meta-box"><div class="meta-label">Formato</div><div class="meta-val">${esc(c.format)}</div></div>
+            <div class="meta-box"><div class="meta-label">Critério de Aprovação</div><div class="meta-val">${esc(c.criteria)}</div></div>
+          </div>`;
+      }
+
+      const cardHTML = card => `
+        <div class="task-card ${card.done ? 'done' : ''}" draggable="true" data-card-id="${esc(card.id)}" data-cat="${esc(card.cat)}">
+          <div class="task-row">
+            <input type="checkbox" class="task-check" data-toggle-card="${esc(card.id)}" ${card.done ? 'checked' : ''} />
+            <div class="task-title">${esc(card.title)}</div>
+          </div>
+          <div class="task-foot">
+            <span class="task-quota nums">${esc(card.labelQ)}</span>
+            <button class="move-btn" data-move-card="${esc(card.id)}">⇄ Mover</button>
+          </div>
+        </div>`;
+
+      function renderSchedule() {
+        const c = activeContest(), todayIdx = getTodayIndex(), isMobile = window.innerWidth < 768;
+        const container = document.getElementById('schedule-container');
+        const toggleBtn = document.getElementById('btn-toggle-sched-view');
+        if (toggleBtn) toggleBtn.textContent = state.mobileSchedTable ? 'Ver Cards' : 'Ver Tabela';
+        const byDay = Array.from({ length: 7 }, (_, i) => c.cards.filter(card => card.day === i));
+
+        if (isMobile && !state.mobileSchedTable) {
+          const pills = DAYS_SHORT.map((d, i) => `<button class="day-pill ${i === todayIdx ? 'is-today' : ''} ${state.selectedMobileDay === i ? 'active' : ''}" data-pick-day="${i}">${d}${i === todayIdx ? ' •' : ''}</button>`).join('')
+            + `<button class="day-pill ${state.selectedMobileDay === 'all' ? 'active' : ''}" data-pick-day="all">Todos</button>`;
+          const daysToShow = state.selectedMobileDay === 'all' ? [0,1,2,3,4,5,6] : [Number(state.selectedMobileDay)];
+          container.innerHTML = `<div class="day-pills">${pills}</div><div class="mobile-day-stack">${daysToShow.map(i => `
+            <div class="mobile-day-box ${i === todayIdx ? 'today' : ''}">
+              <div class="day-col-head"><span class="day-col-title">${DAYS[i]}</span>${i === todayIdx ? '<span class="today-badge">HOJE</span>' : ''}</div>
+              <div class="day-cards">${byDay[i].length ? byDay[i].map(cardHTML).join('') : '<div class="empty-day">Nenhum bloco neste dia</div>'}</div>
+              <div class="day-col-foot"><span>Total do dia</span><strong class="nums">${dayLoadText(byDay[i])}</strong></div>
+            </div>`).join('')}</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="week-board-wrap"><div class="week-board">${DAYS.map((dayName, i) => `
+          <div class="day-col ${i === todayIdx ? 'today' : ''}" data-drop-day="${i}">
+            <div class="day-col-head"><span class="day-col-title">${dayName}</span>${i === todayIdx ? '<span class="today-badge">HOJE</span>' : ''}</div>
+            <div class="day-cards">${byDay[i].length ? byDay[i].map(cardHTML).join('') : '<div class="empty-day">Arraste um bloco aqui</div>'}</div>
+            <div class="day-col-foot"><span>Total</span><strong class="nums">${dayLoadText(byDay[i])}</strong></div>
+          </div>`).join('')}</div></div>`;
+        bindDragDrop();
+      }
+
+      function bindDragDrop() {
+        document.querySelectorAll('.task-card').forEach(el => {
+          el.addEventListener('dragstart', e => { draggedCardId = el.dataset.cardId; el.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', draggedCardId); });
+          el.addEventListener('dragend', () => { el.classList.remove('dragging'); document.querySelectorAll('.day-col.drag-over').forEach(d => d.classList.remove('drag-over')); draggedCardId = null; });
+        });
+        document.querySelectorAll('.day-col[data-drop-day]').forEach(col => {
+          col.addEventListener('dragover', e => { e.preventDefault(); col.classList.add('drag-over'); });
+          col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+          col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('drag-over'); moveCardToDay(draggedCardId || e.dataTransfer.getData('text/plain'), Number(col.dataset.dropDay)); });
+        });
+      }
+
+      function moveCardToDay(cardId, targetDay) {
+        const card = activeContest().cards.find(x => x.id === cardId);
+        if (!card || card.day === targetDay) return;
+        card.day = targetDay; saveState(); renderSchedule(); toast(`Movido para ${DAYS[targetDay]}`);
+      }
+
+      const tagClass = type => type === 'Específicos' ? 'tag-esp' : (type === 'Gerais' ? 'tag-ger' : 'tag-mis');
+
+      function renderDistribution() {
+        const c = activeContest();
+        const totalDone = c.blocks.reduce((a, b) => a + (Number(b.done) || 0), 0);
+        document.getElementById('dist-total-badge').textContent = `${totalDone} / ${c.weeklyMin}–${c.weeklyMax}q`;
+        const container = document.getElementById('dist-container');
+
+        if (window.innerWidth < 768) {
+          container.innerHTML = `<div class="dist-mobile-list">${c.blocks.map(b => {
+            const pct = Math.min(100, Math.round(((b.done || 0) / b.min) * 100));
+            return `<div class="dist-card">
+              <div class="dist-card-top"><div class="dist-card-title">${esc(b.name)}</div><span class="tag ${tagClass(b.type)}">${esc(b.type)}</span></div>
+              <div class="dist-card-foot">
+                <span style="font-size:.78rem;color:var(--text-subtle);" class="nums">Meta: ${b.min}–${b.max}q (${b.pct}%)</span>
+                <div class="q-controls">
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="-5">-5</button>
+                  <input class="q-input nums" type="number" min="0" value="${b.done || 0}" data-q-input="${esc(b.id)}" />
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="1">+1</button>
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="5">+5</button>
+                </div>
+              </div>
+              <div class="mini-bar"><div class="mini-fill ${b.done >= b.min ? 'ok' : ''}" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('')}</div>`;
+          return;
+        }
+
+        container.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Bloco de Estudo</th><th>Tipo</th><th class="center">Meta Semanal</th><th class="center">% Estudo</th><th class="center">Feitas na Semana</th><th>Progresso</th></tr></thead>
+          <tbody>
+            ${c.blocks.map(b => {
+              const pct = Math.min(100, Math.round(((b.done || 0) / b.min) * 100));
+              return `<tr>
+                <td><strong>${esc(b.name)}</strong></td>
+                <td><span class="tag ${tagClass(b.type)}">${esc(b.type)}</span></td>
+                <td class="center nums">${b.min} a ${b.max}</td>
+                <td class="center nums">${b.pct}%</td>
+                <td class="center"><div class="q-controls">
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="-5">-5</button>
+                  <input class="q-input nums" type="number" min="0" value="${b.done || 0}" data-q-input="${esc(b.id)}" />
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="1">+1</button>
+                  <button class="q-step" data-q-step="${esc(b.id)}" data-delta="5">+5</button>
+                </div></td>
+                <td><div class="nums" style="font-size:.76rem;color:var(--text-subtle);">${b.done || 0} / ${b.min}q (${pct}%)</div><div class="mini-bar"><div class="mini-fill ${b.done >= b.min ? 'ok' : ''}" style="width:${pct}%"></div></div></td>
+              </tr>`;
+            }).join('')}
+            <tr class="row-highlight"><td colspan="2">Total Semanal (fora simulado)</td><td class="center nums">${c.weeklyMin} a ${c.weeklyMax}</td><td class="center nums">100%</td><td class="center nums">${totalDone}q</td><td class="nums">${Math.min(100, Math.round((totalDone / c.weeklyMin) * 100))}% da meta mínima</td></tr>
+          </tbody></table></div>`;
+      }
+
+      function renderStructure() {
+        const c = activeContest(), btn = document.getElementById('btn-toggle-struct'), body = document.getElementById('struct-body');
+        btn.textContent = state.structCollapsed ? 'Expandir' : 'Recolher';
+        if (state.structCollapsed) { body.innerHTML = ''; return; }
+        body.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Bloco / Disciplina</th><th class="center">Questões</th><th class="center">Peso no Edital</th><th class="center">Peso Real na Nota Final</th><th class="center">Valor por Questão (0–10)</th></tr></thead>
+          <tbody>${c.structure.map(r => `<tr class="${r.highlight ? 'row-highlight' : ''}"><td>${esc(r.name)}</td><td class="center nums">${esc(r.q)}</td><td class="center nums">${esc(r.peso)}</td><td class="center nums">${esc(r.real)}</td><td class="center nums">${esc(r.val)}</td></tr>`).join('')}</tbody>
+        </table></div>`;
+      }
+
+      function updateSimulatorDisplay() {
+        const s = activeContest().sim;
+        const gPts = s.g * (10 / s.maxG) * (1 / 3);
+        const ePts = s.e * (10 / s.maxE) * (2 / 3);
+        const score = gPts + ePts;
+        const pass = score >= s.cut;
+        document.getElementById('sim-g-contrib').textContent = `Contribuição: ${gPts.toFixed(2).replace('.', ',')} / 3,33 pts`;
+        document.getElementById('sim-e-contrib').textContent = `Contribuição: ${ePts.toFixed(2).replace('.', ',')} / 6,67 pts`;
+        document.getElementById('sim-score-val').textContent = score.toFixed(2).replace('.', ',');
+        const badge = document.getElementById('sim-badge-val');
+        badge.className = `sim-badge ${pass ? 'pass' : 'fail'}`;
+        badge.textContent = pass ? 'Acima do corte (>= 6,00)' : 'Abaixo do corte (< 6,00)';
+        document.getElementById('sim-hits-val').textContent = `${s.g + s.e} / ${s.maxG + s.maxE} acertos totais`;
+      }
+
+      function renderSimulator() {
+        const s = activeContest().sim;
+        document.getElementById('sim-container').innerHTML = `
+          <div class="sim-box">
+            <div class="sim-head"><span>Conhecimentos Gerais (0–${s.maxG})</span><input class="q-input nums" type="number" min="0" max="${s.maxG}" value="${s.g}" id="sim-g-num" /></div>
+            <input class="sim-range" type="range" min="0" max="${s.maxG}" value="${s.g}" id="sim-g-range" />
+            <div style="font-size:.78rem;color:var(--text-subtle);" class="nums" id="sim-g-contrib"></div>
+          </div>
+          <div class="sim-box">
+            <div class="sim-head"><span>Conhecimentos Específicos (0–${s.maxE})</span><input class="q-input nums" type="number" min="0" max="${s.maxE}" value="${s.e}" id="sim-e-num" /></div>
+            <input class="sim-range" type="range" min="0" max="${s.maxE}" value="${s.e}" id="sim-e-range" />
+            <div style="font-size:.78rem;color:var(--text-subtle);" class="nums" id="sim-e-contrib"></div>
+          </div>
+          <div class="sim-result">
+            <div style="font-size:.78rem;color:var(--text-subtle);font-weight:700;">NOTA FINAL SIMULADA</div>
+            <div class="sim-score nums" id="sim-score-val"></div>
+            <span class="sim-badge" id="sim-badge-val"></span>
+            <div style="font-size:.76rem;color:var(--text-subtle);" class="nums" id="sim-hits-val"></div>
+          </div>`;
+        updateSimulatorDisplay();
+      }
+
+      function renderHistory() {
+        const c = activeContest(), items = (state.history || []).filter(h => h.contestId === c.id);
+        const el = document.getElementById('history-container');
+        if (!items.length) {
+          el.innerHTML = `<div class="history-empty">Nenhuma semana registrada ainda para ${esc(c.name)}. Clique em <strong>Registrar Semana Atual</strong> ou <strong>Resetar Semana</strong>.</div>`;
+          return;
+        }
+        el.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr><th>Data</th><th class="center">Questões</th><th class="center">Meta</th><th class="center">Blocos</th><th class="center">Nota Simulado</th></tr></thead>
+          <tbody>${items.map(it => `<tr><td class="nums">${esc(it.weekLabel)}</td><td class="center nums"><strong>${it.totalQuestions}q</strong></td><td class="center nums">${Math.round((it.totalQuestions / (it.targetMin || 200)) * 100)}%</td><td class="center nums">${it.completedBlocks}/${it.totalBlocks}</td><td class="center nums">${it.simScore != null ? Number(it.simScore).toFixed(2).replace('.', ',') : '—'}</td></tr>`).join('')}</tbody>
+        </table></div>`;
+      }
+
+      function renderAll() { applyTheme(); renderTabs(); renderHero(); renderSchedule(); renderDistribution(); renderStructure(); renderSimulator(); renderHistory(); }
+      const openOverlay = id => document.getElementById(id).classList.add('open');
+      const closeOverlay = id => document.getElementById(id).classList.remove('open');
+
+      function openSyncModal() {
+        const kb = (new Blob([JSON.stringify(state)]).size / 1024).toFixed(1).replace('.', ',');
+        const upd = state.updatedAt ? new Date(state.updatedAt).toLocaleString('pt-BR') : 'ainda não sincronizado';
+        document.getElementById('sync-meta-info').textContent = `Tamanho atual do JSON: ${kb} KB · Última atualização: ${upd}`;
+        document.getElementById('sync-pin-input').value = getPin();
+        openOverlay('overlay-sync');
+      }
+
+      function openMoveSheet(cardId) {
+        const c = activeContest(), card = c.cards.find(x => x.id === cardId);
+        if (!card) return;
+        movingCardId = cardId;
+        document.getElementById('move-title').textContent = `Mover: ${card.title}`;
+        document.getElementById('move-days-list').innerHTML = DAYS.map((d, i) => `<button class="sheet-day-btn ${card.day === i ? 'current' : ''}" data-confirm-move="${i}"><span>${d} ${card.day === i ? '(atual)' : ''}</span><span class="nums" style="font-size:.8rem;opacity:.8;">${dayLoadText(c.cards.filter(x => x.day === i))}</span></button>`).join('');
+        openOverlay('overlay-move');
+      }
+
+      document.addEventListener('click', async e => {
+        const closeTarget = e.target.closest('[data-close]');
+        if (closeTarget) { closeOverlay(closeTarget.dataset.close); return; }
+        if (e.target.classList.contains('overlay')) { e.target.classList.remove('open'); return; }
+
+        if (e.target.closest('#btn-sync-pill') || e.target.closest('#btn-sync-mobile')) { closeOverlay('overlay-actions'); openSyncModal(); return; }
+        if (e.target.closest('#btn-sync-save')) { const pin = document.getElementById('sync-pin-input').value.trim(); if (!pin) { toast('Digite o PANEL_PIN'); return; } safeStorage.set(PIN_KEY, pin); closeOverlay('overlay-sync'); await pullStateFromCloud(false); return; }
+        if (e.target.closest('#btn-sync-pull')) { const pin = document.getElementById('sync-pin-input').value.trim(); if (pin) safeStorage.set(PIN_KEY, pin); closeOverlay('overlay-sync'); await pullStateFromCloud(true); return; }
+        if (e.target.closest('#btn-sync-disconnect')) { safeStorage.del(PIN_KEY); setSyncUI('', 'Local'); closeOverlay('overlay-sync'); toast('Modo somente local ativado'); return; }
+        if (e.target.closest('#btn-save-week-snapshot')) { recordWeekSnapshot(); return; }
+
+        const delContest = e.target.closest('[data-del-contest]');
+        if (delContest) { e.stopPropagation(); const id = delContest.dataset.delContest; state.contests = state.contests.filter(c => c.id !== id); if (state.activeContestId === id) state.activeContestId = state.contests[0].id; saveState(); renderAll(); toast('Concurso removido'); return; }
+        const selContest = e.target.closest('[data-select-contest]');
+        if (selContest) { state.activeContestId = selContest.dataset.selectContest; saveState(); renderAll(); return; }
+
+        if (e.target.closest('#btn-open-new')) { openOverlay('overlay-new'); return; }
+        if (e.target.closest('#btn-theme')) { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); return; }
+        if (e.target.closest('#btn-mobile-menu')) { openOverlay('overlay-actions'); return; }
+        if (e.target.closest('#btn-hero-details')) { state.heroDetailsOpen = !state.heroDetailsOpen; saveState(); renderHero(); return; }
+        if (e.target.closest('#btn-toggle-struct')) { state.structCollapsed = !state.structCollapsed; saveState(); renderStructure(); return; }
+        if (e.target.closest('#btn-toggle-sched-view')) { state.mobileSchedTable = !state.mobileSchedTable; saveState(); renderSchedule(); return; }
+        if (e.target.closest('#btn-restore-schedule')) { const c = activeContest(); const dm = Object.fromEntries(c.cards.map(x => [x.id, x.done])); c.cards = c.defaultCards.map(x => ({ ...x, done: !!dm[x.id] })); saveState(); renderSchedule(); toast('Cronograma restaurado'); return; }
+
+        const pickDay = e.target.closest('[data-pick-day]');
+        if (pickDay) { state.selectedMobileDay = pickDay.dataset.pickDay === 'all' ? 'all' : Number(pickDay.dataset.pickDay); saveState(); renderSchedule(); return; }
+        const moveBtn = e.target.closest('[data-move-card]');
+        if (moveBtn) { openMoveSheet(moveBtn.dataset.moveCard); return; }
+        const confirmMove = e.target.closest('[data-confirm-move]');
+        if (confirmMove && movingCardId) { moveCardToDay(movingCardId, Number(confirmMove.dataset.confirmMove)); closeOverlay('overlay-move'); movingCardId = null; return; }
+
+        const stepBtn = e.target.closest('[data-q-step]');
+        if (stepBtn) { const blk = activeContest().blocks.find(b => b.id === stepBtn.dataset.qStep); if (blk) { blk.done = Math.max(0, (Number(blk.done) || 0) + Number(stepBtn.dataset.delta)); saveState(); renderDistribution(); renderHero(); } return; }
+
+        if (e.target.closest('#btn-reset-desktop') || e.target.closest('#btn-reset-mobile')) { closeOverlay('overlay-actions'); openOverlay('overlay-reset'); return; }
+        if (e.target.closest('#btn-confirm-reset')) {
+          if (document.getElementById('chk-reset-save-history').checked) recordWeekSnapshot();
+          const c = activeContest();
+          c.blocks.forEach(b => b.done = 0);
+          if (document.getElementById('chk-reset-restore-days').checked) c.cards = c.defaultCards.map(x => ({ ...x, done: false }));
+          else c.cards.forEach(x => x.done = false);
+          saveState(); closeOverlay('overlay-reset'); renderAll(); toast('Semana resetada'); return;
+        }
+
+        if (e.target.closest('#btn-export-desktop') || e.target.closest('#btn-export-mobile')) {
+          closeOverlay('overlay-actions');
+          document.getElementById('json-modal-title').textContent = 'Exportar Backup JSON';
+          document.getElementById('json-modal-label').textContent = 'Copie ou baixe o arquivo para backup';
+          const ta = document.getElementById('json-textarea'); ta.value = JSON.stringify(state, null, 2); ta.readOnly = true;
+          document.getElementById('json-modal-actions').innerHTML = `<button class="btn" data-close="overlay-json">Fechar</button><button class="btn" id="btn-copy-json">Copiar</button><button class="btn btn-primary" id="btn-download-json">Baixar .json</button>`;
+          openOverlay('overlay-json'); return;
+        }
+        if (e.target.closest('#btn-import-desktop') || e.target.closest('#btn-import-mobile')) {
+          closeOverlay('overlay-actions');
+          document.getElementById('json-modal-title').textContent = 'Importar Backup JSON';
+          document.getElementById('json-modal-label').textContent = 'Cole o JSON abaixo ou carregue um arquivo';
+          const ta = document.getElementById('json-textarea'); ta.value = ''; ta.readOnly = false;
+          document.getElementById('json-modal-actions').innerHTML = `<button class="btn" data-close="overlay-json">Cancelar</button><button class="btn" id="btn-pick-file">Escolher Arquivo</button><button class="btn btn-primary" id="btn-apply-import">Importar</button>`;
+          openOverlay('overlay-json'); return;
+        }
+        if (e.target.closest('#btn-copy-json')) { navigator.clipboard?.writeText(document.getElementById('json-textarea').value).then(() => toast('JSON copiado!')).catch(() => toast('Selecione e copie o texto')); return; }
+        if (e.target.closest('#btn-download-json')) { const url = URL.createObjectURL(new Blob([document.getElementById('json-textarea').value], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = `aprova-lucao-fogao-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url); toast('Download iniciado'); return; }
+        if (e.target.closest('#btn-pick-file')) { document.getElementById('json-file-input').click(); return; }
+        if (e.target.closest('#btn-apply-import')) {
+          try { const parsed = JSON.parse(document.getElementById('json-textarea').value); if (!parsed || !Array.isArray(parsed.contests) || !parsed.contests.length) throw 0; state = Object.assign(createInitialState(), parsed); saveState(); closeOverlay('overlay-json'); renderAll(); toast('Backup importado'); }
+          catch { toast('JSON inválido'); }
+          return;
+        }
+
+        if (e.target.closest('#btn-save-contest')) {
+          const name = document.getElementById('nc-name').value.trim();
+          if (!name) { toast('Informe o nome do concurso'); return; }
+          const id = 'c-' + Date.now(), base = defaultBanestesContest();
+          state.contests.push({ ...base, id, name, isDefault: false, role: document.getElementById('nc-role').value.trim() || 'Analista de TI', board: document.getElementById('nc-board').value.trim() || 'A definir', examDate: document.getElementById('nc-date').value || '2027-01-31', examShift: '', duration: '4h', format: document.getElementById('nc-format').value.trim() || 'Etapa única objetiva', criteria: 'Média mínima >= 6,00', blocks: base.blocks.map(b => ({ ...b, done: 0 })), cards: defaultBanestesCards(), defaultCards: defaultBanestesCards() });
+          state.activeContestId = id; saveState(); closeOverlay('overlay-new'); document.getElementById('nc-name').value = ''; renderAll(); toast(`${name} adicionado`); return;
+        }
+        if (e.target.closest('#btn-install-desktop') || e.target.closest('#btn-install-mobile')) {
+          closeOverlay('overlay-actions');
+          if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; document.getElementById('btn-install-desktop').classList.add('hidden'); document.getElementById('btn-install-mobile').classList.add('hidden'); }); }
+        }
+      });
+
+      document.addEventListener('change', e => {
+        if (e.target.matches('[data-toggle-card]')) { const card = activeContest().cards.find(x => x.id === e.target.dataset.toggleCard); if (card) { card.done = e.target.checked; saveState(); renderSchedule(); } }
+        if (e.target.matches('[data-q-input]')) { renderDistribution(); renderHero(); }
+        if (e.target.id === 'json-file-input' && e.target.files?.[0]) { const reader = new FileReader(); reader.onload = () => { document.getElementById('json-textarea').value = reader.result; }; reader.readAsText(e.target.files[0]); }
+      });
+
+      document.addEventListener('input', e => {
+        if (e.target.matches('[data-q-input]')) {
+          const c = activeContest(), blk = c.blocks.find(b => b.id === e.target.dataset.qInput);
+          if (blk) { blk.done = Math.max(0, Number(e.target.value) || 0); saveState(); renderHero(); document.getElementById('dist-total-badge').textContent = `${c.blocks.reduce((a, b) => a + (Number(b.done) || 0), 0)} / ${c.weeklyMin}–${c.weeklyMax}q`; }
+        }
+        if (e.target.id === 'sim-g-range' || e.target.id === 'sim-g-num') {
+          const c = activeContest(); c.sim.g = Math.max(0, Math.min(c.sim.maxG, Number(e.target.value) || 0));
+          document.getElementById('sim-g-range').value = c.sim.g; document.getElementById('sim-g-num').value = c.sim.g;
+          saveState(); updateSimulatorDisplay();
+        }
+        if (e.target.id === 'sim-e-range' || e.target.id === 'sim-e-num') {
+          const c = activeContest(); c.sim.e = Math.max(0, Math.min(c.sim.maxE, Number(e.target.value) || 0));
+          document.getElementById('sim-e-range').value = c.sim.e; document.getElementById('sim-e-num').value = c.sim.e;
+          saveState(); updateSimulatorDisplay();
+        }
+      });
+
+      const obs = new IntersectionObserver(entries => {
+        const visible = entries.filter(en => en.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const hash = '#' + visible.target.id;
+        document.querySelectorAll('#desktop-subnav .sec-link, #mobile-bnav .bnav-item').forEach(a => a.classList.toggle('active', a.getAttribute('href') === hash));
+      }, { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.4] });
+      ['sec-cronograma', 'sec-distribuicao', 'sec-estrutura', 'sec-simulador'].forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('btn-install-desktop').classList.remove('hidden'); document.getElementById('btn-install-mobile').classList.remove('hidden'); });
+      let lastWidth = window.innerWidth;
+      window.addEventListener('resize', () => { const crossed = (lastWidth < 768 && window.innerWidth >= 768) || (lastWidth >= 768 && window.innerWidth < 768); lastWidth = window.innerWidth; if (crossed) { renderSchedule(); renderDistribution(); } });
+
+      renderAll();
+      if (canCallApi()) pullStateFromCloud(false);
+    })();
+  </script>
+</body>
+</html>
